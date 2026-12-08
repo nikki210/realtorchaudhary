@@ -1,80 +1,59 @@
-# Nikhil Chaudhary | Independent Real Estate Advisor
+# Eldeco Greater Noida Project Website
 
-An India-wide property project website for Nikhil Chaudhary. Built with Vite for GitHub and Vercel. It includes project search and filters, an editable project list, first-visit enquiry consent, and an n8n-to-Excel workflow.
+Responsive property landing page for Eldeco 7 Peaks Residences and the user-provided Sigma III project artwork. Built as a Vite static site for GitHub and Vercel.
 
-Nikhil is presented as an independent advisor, not as a real estate company or project developer. The public project list currently includes Eldeco 7 Peaks Residences. The launch date, location and UP-RERA number were checked against the [official Eldeco project page](https://www.eldecogroup.com/residential/eldeco-7-peaks-residences) and [UP-RERA record](https://www.up-rera.in/Projectsummary?IRSAHEB=D6PY3lyims8%3D&NPJ6RAme=W+hCn1EMZQmbkWMKRlbwQKx2WXalWhIttFcA83a+EbU%3D&PaURJEMAN4=ZL9MNERkNdajP3Ruobzi1D9HHlE8ga1+&UI0aPA1ISD=OHvMxkJAIwY%3D). Current price and inventory are not stated as fixed facts.
+## Before publishing
 
-## Add and publish projects
-
-The project cards read `public/projects.json`. You can add a listing with the included form tool:
-
-1. Open `tools/project-editor.html` in a browser.
-2. Choose `public/projects.json` from this folder.
-3. Fill in the project details and the source where you checked them. Keep **Show this listing publicly** unchecked until you have verified the facts and your authority to market the project.
-4. Choose **Add project to list**, then **Download updated projects.json**.
-5. Replace `public/projects.json` with the downloaded file. Open the site locally to check the card.
-6. Commit the changed file to GitHub. Vercel will build and deploy the new listing.
-
-The editor runs only in your browser and downloads a file. It does not write to GitHub or directly change the live site. A project's listing data is public when it is in `public/projects.json`, even if its `published` value is false; do not store confidential project details there. The website shows only entries with `published: true`.
-
-The Sigma III artwork supplied earlier is kept in `tools/reference/` for your reference and is not included in the deployed site. Sigma III is not included in the public listing until its current project details and marketing authorization are confirmed. The artwork is not an official project verification source.
-
-## Connect the lead form to Excel through n8n
-
-1. Open `automation/Real-Estate-Website-Leads-Template.csv` in Excel. Save it as `.xlsx` in OneDrive and format its header row as an Excel table named `Leads`.
+1. Open `automation/Eldeco-Website-Leads-Template.csv` in Excel. Save it as `.xlsx` in OneDrive and format its header row as an Excel table named `Leads`.
 2. Import `automation/eldeco-website-to-excel.json` into n8n.
-3. Connect Microsoft Excel 365 credentials. In **Append Lead to Excel Table**, select the OneDrive workbook, `Leads` worksheet and `Leads` table.
-4. Test a submitted enquiry and check that the Excel row is saved. Then activate the workflow and copy its Production URL.
-5. In the Vercel project, add `VITE_N8N_WEBHOOK_URL` as an Environment Variable with that Production URL, then redeploy.
-6. In the n8n Webhook node, set **Allowed Origins (CORS)** to your exact deployed website origin. Do not leave the temporary `*` origin for a production site.
+3. In n8n, connect Microsoft Excel 365, then select the OneDrive workbook, `Leads` worksheet and `Leads` table in **Append Lead to Excel Table**.
+4. Test a submitted enquiry and confirm the Excel row is saved. Activate the workflow and copy its Production URL. Do not use the Test URL for the deployed site.
+5. In the n8n Webhook node, change **Allowed Origins (CORS)** from `*` to the exact website origin after you know the domain, for example `https://example.com` (and `https://www.example.com` if you use both).
 
-The site only collects contact details after the visitor submits the gate form. The page opens after n8n confirms that Excel saved the enquiry. If n8n is unavailable or the Excel append fails, the visitor sees an error and the page remains gated.
-
-`VITE_` environment variables are compiled into browser code. The webhook URL will be visible to site visitors; never place passwords, tokens or other private credentials in this variable. Add spam protection before increasing paid advertising traffic.
+If the n8n webhook is missing or Excel fails, the enquiry gate stays open and the page does not claim that a lead was saved. A page view by itself does not collect visitor contact details. The visitor must submit the form.
 
 ## Upload to GitHub
 
-1. Create a new empty GitHub repository.
-2. In GitHub Desktop, choose **File → Clone Repository** and clone that repository to your computer.
-3. Extract this project's ZIP. Copy the extracted project contents into the cloned repository folder.
-4. Check that `package.json`, `index.html`, `src/`, `public/`, `tools/`, `automation/` and `vercel.json` are at the repository root.
-5. In GitHub Desktop, enter a commit message, choose **Commit to main**, then **Push origin**. Do not upload `.env.local`, `node_modules/` or `dist/`.
+1. Create a new empty repository on GitHub. Do not add a README or license there because this folder already includes its project files.
+2. Download and extract the project ZIP, or upload the extracted contents of this folder.
+3. Make sure `package.json`, `index.html`, `src/`, `public/`, `automation/`, and `vercel.json` are at the repository root. Do not upload `node_modules`, `dist`, or `.env.local`.
+4. Commit the files to the `main` branch.
 
-## Deploy from GitHub to Vercel
+You can also use GitHub Desktop: choose **Add an Existing Repository**, select this extracted folder, then publish it to GitHub.
 
-1. In Vercel, choose **Add New → Project** and import the GitHub repository.
-2. Use the Vite framework, build command `npm run build`, and output directory `dist`.
-3. Add `VITE_N8N_WEBHOOK_URL` in **Project Settings → Environment Variables** for Production. Redeploy after adding or changing it.
-4. Test the Vercel address: submit a lead and confirm the row appears in Excel before running ads.
+## Deploy on Vercel
 
-Vercel can connect Git repositories and create deployments from them. See the [Vite deployment guide](https://vercel.com/docs/frameworks/frontend/vite) and [Git deployment guide](https://vercel.com/docs/git).
+1. In Vercel, choose **Add New → Project**, connect GitHub if asked, then import this repository.
+2. Let Vercel detect Vite. Use build command `npm run build` and output directory `dist`.
+3. Before production deploy, add Environment Variable `VITE_N8N_WEBHOOK_URL` with your n8n Production Webhook URL. Select Production (and Preview if you want preview deployments to save test leads), then redeploy after changing it.
+4. Open the Vercel deployment URL and submit a test lead. Confirm that the Excel row is present before running ads.
 
-## Connect a custom domain
+Vite variables prefixed with `VITE_` are compiled into browser code. The webhook URL is visible to visitors, so never put passwords, API tokens or private credentials in it. Protect the public webhook against spam before scaling paid traffic.
+
+## Connect your domain
 
 1. In the Vercel project, open **Settings → Domains** and add the domain you own.
-2. At your domain registrar, enter the DNS records Vercel gives you for that domain. The exact records depend on your setup.
-3. After Vercel verifies the domain and HTTPS, put the final site origin in the n8n Webhook's CORS setting and test the enquiry form again.
+2. Follow the DNS records Vercel shows for that domain at your domain registrar. Do not guess the records; the required values depend on the domain setup.
+3. Wait for Vercel to verify DNS and issue HTTPS, then test both the root and `www` address if you configured both.
+4. Add the final origin(s) to the n8n Webhook node's **Allowed Origins (CORS)** setting and retest lead capture.
 
-See [Vercel custom domain setup](https://vercel.com/docs/domains/set-up-custom-domain).
+See the [Vercel Vite guide](https://vercel.com/docs/frameworks/frontend/vite), [Git deployments](https://vercel.com/docs/git), and [custom domain setup](https://vercel.com/docs/domains/set-up-custom-domain).
 
 ## Run locally
 
-Install Node.js 22.12 or later, then:
+Install a current Node.js version, then run:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Create `.env.local` from `.env.example` only when testing the gate with an n8n Test URL. Keep `.env.local` out of GitHub. With no webhook configured, localhost skips the gate for visual preview. A deployed build without the webhook will show the gate but will not accept enquiries.
+Create `.env.local` from `.env.example` to test the gate against an n8n Test URL. Keep `.env.local` out of GitHub. If it is empty, localhost skips the gate for page preview. Production builds without the webhook still show the gate and cannot record leads.
 
 ## Project files
 
-- `index.html` — independent advisor website and lead gate.
-- `src/main.js` — project search, filtering and enquiry submission.
-- `src/styles.css` — responsive website design.
-- `public/projects.json` — public, editable project listings.
-- `tools/project-editor.html` — browser form for creating and downloading an updated project list.
-- `tools/reference/eldeco-sigma-iii-flyer.jpeg` — owner-supplied reference artwork, not included in the public website build.
+- `index.html` — landing page and required first-visit lead form.
+- `src/main.js` — form submission, consent and n8n connection.
+- `public/assets/eldeco-sigma-iii-flyer.jpeg` — artwork supplied by the user.
 - `automation/eldeco-website-to-excel.json` — importable n8n workflow.
-- `automation/Real-Estate-Website-Leads-Template.csv` — Excel table columns.
+- `automation/Eldeco-Website-Leads-Template.csv` — Excel table header template.

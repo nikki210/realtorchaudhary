@@ -1,0 +1,68 @@
+{
+  "name": "Eldeco Website Gate to Excel",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eldeco-website-lead",
+        "responseMode": "usingRespondToWebhook",
+        "options": { "allowedOrigins": "*" }
+      },
+      "id": "21a2a0ef-5fd5-4c07-b045-070f78e8b101",
+      "name": "Website Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "b4524af1-d26a-4b13-9d11-82e3c7310001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.body ?? $json;\nconst mobile = String(input.mobile ?? '').trim();\nconst digits = mobile.replace(/\\D/g, '');\nconst email = String(input.email ?? '').trim().toLowerCase();\nconst project = String(input.project ?? '').trim();\nconst propertyType = String(input.property_type ?? '').trim();\nconst consent = input.contact_consent === true || input.contact_consent === 'true';\nconst errors = [];\nif (String(input.website ?? '').trim()) errors.push('spam_check_failed');\nif (String(input.name ?? '').trim().length < 2) errors.push('name_required');\nif (digits.length < 10 || digits.length > 15) errors.push('valid_mobile_required');\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('valid_email_required');\nif (!project) errors.push('project_required');\nif (!propertyType) errors.push('property_type_required');\nif (!consent) errors.push('contact_consent_required');\nif (!String(input.source_lead_id ?? '').trim()) errors.push('lead_id_required');\nif (errors.length) throw new Error(`Lead rejected: ${errors.join(', ')}`);\nreturn [{ json: {\n  'Lead ID': String(input.source_lead_id).slice(0, 100),\n  'Submitted At': String(input.consented_at || new Date().toISOString()).slice(0, 40),\n  'Name': String(input.name).trim().slice(0, 120),\n  'Mobile': mobile.slice(0, 18),\n  'Email': email.slice(0, 254),\n  'Project': project.slice(0, 120),\n  'Property Type': propertyType.slice(0, 80),\n  'Contact Consent': 'Yes',\n  'Consent Text Version': String(input.consent_text_version || '').slice(0, 80),\n  'Source': String(input.source || 'eldeco-website-gate').slice(0, 80),\n  'Page URL': String(input.page_url || '').slice(0, 500),\n  'Lead Status': 'New'\n} }];"
+      },
+      "id": "21a2a0ef-5fd5-4c07-b045-070f78e8b102",
+      "name": "Validate and Map Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "append",
+        "workbook": { "__rl": true, "value": "", "mode": "list", "cachedResultName": "Select your OneDrive workbook" },
+        "worksheet": { "__rl": true, "value": "", "mode": "list", "cachedResultName": "Leads" },
+        "table": { "__rl": true, "value": "", "mode": "list", "cachedResultName": "Leads" },
+        "dataMode": "autoMap",
+        "options": {}
+      },
+      "id": "21a2a0ef-5fd5-4c07-b045-070f78e8b103",
+      "name": "Append Lead to Excel Table",
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.2,
+      "position": [740, 300],
+      "credentials": { "microsoftExcelOAuth2Api": { "name": "Microsoft Excel 365 account" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, saved: true } }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "21a2a0ef-5fd5-4c07-b045-070f78e8b104",
+      "name": "Confirm Lead Saved",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Website Form Webhook": { "main": [[{ "node": "Validate and Map Lead", "type": "main", "index": 0 }]] },
+    "Validate and Map Lead": { "main": [[{ "node": "Append Lead to Excel Table", "type": "main", "index": 0 }]] },
+    "Append Lead to Excel Table": { "main": [[{ "node": "Confirm Lead Saved", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveExecutionProgress": true },
+  "versionId": "945d7df7-f1a4-42f4-865f-72dce37b0001",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}
