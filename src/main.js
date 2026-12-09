@@ -11,6 +11,44 @@ const pageContent = [...document.body.children].filter((element) => element !== 
 const hasSubmitted = sessionStorage.getItem(gateSessionKey) === '1';
 const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname);
 
+function unlockProjectPage() {
+  sessionStorage.setItem(gateSessionKey, '1');
+  gate.hidden = true;
+  pageContent.forEach((element) => { element.inert = false; });
+  document.body.classList.remove('gate-open');
+  document.querySelector('#overview').scrollIntoView({ behavior: 'smooth' });
+}
+
+function showWhatsAppFallback(payload, notice = 'n8n is not connected, so this enquiry has not been saved to the lead sheet.') {
+  const lines = [
+    'Hi, I submitted an enquiry on the project website.',
+    `Name: ${payload.name}`,
+    `Mobile: ${payload.mobile}`,
+    `Email: ${payload.email}`,
+    `Project: ${payload.project}`,
+    `Property type: ${payload.property_type}`,
+    `Website: ${payload.page_url}`,
+  ];
+  const whatsappUrl = `https://wa.me/${AGENT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+  gateStatus.replaceChildren();
+  gateStatus.append(`${notice} Send it on WhatsApp, or continue browsing. `);
+  const whatsappLink = document.createElement('a');
+  whatsappLink.href = whatsappUrl;
+  whatsappLink.target = '_blank';
+  whatsappLink.rel = 'noopener';
+  whatsappLink.textContent = 'Send enquiry on WhatsApp';
+  gateStatus.append(whatsappLink);
+
+  const continueButton = document.createElement('button');
+  continueButton.type = 'button';
+  continueButton.className = 'button wide';
+  continueButton.style.marginTop = '12px';
+  continueButton.textContent = 'Continue to project details';
+  continueButton.addEventListener('click', unlockProjectPage, { once: true });
+  gateStatus.append(continueButton);
+}
+
 if (hasSubmitted || (isLocalHost && !N8N_WEBHOOK_URL.trim())) {
   gate.hidden = true;
 } else {
@@ -22,10 +60,6 @@ if (hasSubmitted || (isLocalHost && !N8N_WEBHOOK_URL.trim())) {
 gateForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!gateForm.reportValidity()) return;
-  if (!N8N_WEBHOOK_URL.trim()) {
-    gateStatus.textContent = 'Enquiry saving is not connected yet. The website owner must add the n8n production webhook before publishing.';
-    return;
-  }
 
   const submit = gateForm.querySelector('button[type="submit"]');
   const formData = new FormData(gateForm);
@@ -45,7 +79,13 @@ gateForm.addEventListener('submit', async (event) => {
   };
 
   submit.disabled = true;
-  gateStatus.textContent = 'Saving your enquiry…';
+  gateStatus.textContent = N8N_WEBHOOK_URL.trim() ? 'Saving your enquiry…' : 'Preparing your enquiry…';
+  if (!N8N_WEBHOOK_URL.trim()) {
+    showWhatsAppFallback(payload);
+    submit.disabled = false;
+    return;
+  }
+
   try {
     const response = await fetch(N8N_WEBHOOK_URL, {
       method: 'POST',
@@ -53,13 +93,9 @@ gateForm.addEventListener('submit', async (event) => {
       body: new URLSearchParams(payload),
     });
     if (!response.ok) throw new Error('Lead save failed');
-    sessionStorage.setItem(gateSessionKey, '1');
-    gate.hidden = true;
-    pageContent.forEach((element) => { element.inert = false; });
-    document.body.classList.remove('gate-open');
-    document.querySelector('#overview').scrollIntoView({ behavior: 'smooth' });
+    unlockProjectPage();
   } catch {
-    gateStatus.textContent = 'We could not save your enquiry. Please try again or call +91 92667 76898.';
+    showWhatsAppFallback(payload, 'The n8n connection failed, so we could not confirm whether this enquiry was saved.');
   } finally {
     submit.disabled = false;
   }
