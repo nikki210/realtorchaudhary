@@ -31,6 +31,23 @@
     .brand span { display: block; color: var(--muted); font: 10px var(--sans); letter-spacing: .14em; text-transform: uppercase; margin-top: 2px; }
     .navlinks { display: flex; align-items: center; gap: 26px; }
     .navlinks a { font-size: 13px; text-decoration: none; color: #3d514c; }
+    .nav-menu { position: relative; }
+    .menu-toggle { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--forest); font: 700 26px/1 var(--sans); cursor: pointer; }
+    .menu-toggle:hover, .menu-toggle[aria-expanded="true"] { background: #e8e8df; }
+    .menu-panel { position: absolute; top: calc(100% + 12px); right: 0; width: 270px; padding: 10px; background: var(--white); border: 1px solid var(--line); box-shadow: 0 16px 40px #142b2924; z-index: 10; }
+    .menu-panel[hidden], .menu-submenu[hidden] { display: none; }
+    .menu-panel a, .submenu-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 12px; border: 0; background: transparent; color: var(--ink); text-decoration: none; text-align: left; font: 600 14px var(--sans); cursor: pointer; }
+    .menu-panel a:hover, .submenu-toggle:hover { background: #f0f1ea; }
+    .submenu-toggle span:last-child { color: var(--muted); font-size: 18px; }
+    .menu-submenu { margin: 0 0 4px 12px; padding-left: 8px; border-left: 1px solid var(--line); }
+    .menu-submenu a { font-size: 13px; font-weight: 500; }
+    .premium-note { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 8px 12px; border: 1px solid #d6b67b88; background: #f2e8d5; color: #614b26; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 750; }
+    .types-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .type-card { background: var(--white); border: 1px solid var(--line); padding: 26px; min-height: 225px; display: flex; flex-direction: column; align-items: flex-start; }
+    .type-card .icon { color: #92723d; font-size: 24px; }
+    .type-card h3 { font: 24px var(--serif); margin: 15px 0 8px; }
+    .type-card p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .type-card a { margin-top: auto; color: var(--forest); font-weight: 700; font-size: 12px; text-underline-offset: 4px; }
     .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 21px; border-radius: 3px; background: var(--forest); color: white; border: 1px solid var(--forest); text-decoration: none; font-weight: 650; font-size: 13px; cursor: pointer; transition: .2s ease; }
     .button:hover { background: #0d2925; transform: translateY(-1px); }
     .button.secondary { background: transparent; color: var(--forest); }
@@ -136,7 +153,6 @@
     #gate-status { min-height: 22px; color: #9b341e; font-size: 13px; margin: 0; }
     .hp-field { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; }
     @media (max-width: 820px) {
-      .navlinks a:not(.button) { display: none; }
       .hero { min-height: 590px; }
       .hero:after { width: 48%; right: -5%; opacity: .11; }
       .facts { grid-template-columns: 1fr 1fr; }
@@ -145,6 +161,7 @@
       .about-grid, .location-grid, .form-layout { grid-template-columns: 1fr; gap: 30px; }
       .sigma-layout { grid-template-columns: 1fr; gap: 26px; }
       .features { grid-template-columns: 1fr 1fr; }
+      .types-grid { grid-template-columns: 1fr; }
       .art-panel { min-height: 300px; }
       section { padding: 66px 0; }
     }
@@ -153,6 +170,7 @@
       .nav { min-height: 62px; }
       .brand { font-size: 16px; }
       .nav .button { min-height: 41px; padding: 0 12px; font-size: 11px; }
+      .menu-panel { width: min(270px, calc(100vw - 28px)); }
       .hero { min-height: 600px; }
       .hero-content { padding-block: 64px 95px; }
       .hero p { font-size: 15px; }
@@ -197,13 +215,26 @@
       <p class="gate-privacy">After submission, your details are sent to the project enquiry team and recorded in its lead sheet to respond to this request. Opening the page alone does not collect them. For a correction or deletion request, contact +91 92667 76898.</p>
     </div>
   </div>
-  <div class="topnote">Independent project enquiry page · Omicron 1A, Greater Noida</div>
+  <div class="topnote">Curated premium property enquiries · Greater Noida</div>
   <header>
     <div class="wrap nav">
       <a class="brand" href="#top">ELDECO 7 PEAKS<span>Residences · Project Enquiry</span></a>
       <nav class="navlinks" aria-label="Main navigation">
-        <a href="#overview">Overview</a><a href="#features">Features</a><a href="#sigma-preview">Sigma III</a>
         <a class="button" href="#enquire">Get Project Details</a>
+        <div class="nav-menu">
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open site menu" aria-expanded="false" aria-controls="site-menu">⋮</button>
+          <div class="menu-panel" id="site-menu" hidden>
+            <a href="#about">About</a>
+            <a href="#overview">Details</a>
+            <button class="submenu-toggle" id="types-toggle" type="button" aria-expanded="false" aria-controls="property-submenu"><span>Property Types</span><span aria-hidden="true">›</span></button>
+            <div class="menu-submenu" id="property-submenu" hidden>
+              <a href="#type-commercial">Commercial</a>
+              <a href="#type-apartments">Apartments</a>
+              <a href="#type-plots">Plots</a>
+            </div>
+            <a href="#enquire">Contact Us</a>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -211,9 +242,9 @@
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-content">
-        <div class="eyebrow">Sector Omicron 1A · Greater Noida</div>
+        <div class="eyebrow">Premium properties · Greater Noida</div>
         <h1 id="hero-title">A new perspective on <em>elevated living.</em></h1>
-        <p>Eldeco 7 Peaks Residences — 3 &amp; 4 BR residences in Greater Noida. Request the latest project information or arrange a site visit.</p>
+        <p>We deal exclusively in premium properties. Explore Eldeco 7 Peaks Residences in Greater Noida and request current project information or a site visit.</p>
         <div class="hero-actions">
           <a class="button" href="#enquire">Request a Callback</a>
           <a class="button secondary" href="https://wa.me/919266776898?text=Hi%2C%20I%27m%20interested%20in%20Eldeco%207%20Peaks%20Residences.%20Please%20share%20the%20latest%20project%20details." target="_blank" rel="noopener">Chat on WhatsApp</a>
@@ -309,6 +340,32 @@
         </div>
         <div class="map-card">
           <div><div class="pin">⌖</div><h3>Find the project location</h3><p>Sector Omicron 1A, Greater Noida</p><a class="button secondary" href="https://www.google.com/maps/search/?api=1&query=Plot%20GH-01%20GH-01A%20Sector%20Omicron%201A%20Greater%20Noida" target="_blank" rel="noopener">Open in Google Maps</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-kicker">About your property advisor</div>
+        <h2>Meet Nikhil Chaudhary.</h2>
+        <div class="premium-note">✦ Premium properties only</div>
+        <p style="color:var(--muted);max-width:760px">I’m an independent real estate advisor focused exclusively on premium properties. I help buyers explore carefully selected opportunities, understand available project information, compare options against their requirements and arrange a site visit.</p>
+        <p style="color:var(--muted);max-width:760px">I’m currently working with Eldeco 7 Peaks Residences in Omicron 1A and Eldeco’s project in Sector Sigma III, Greater Noida. For current prices, availability, project status and approvals, please request the latest details and confirm them with the developer.</p>
+        <a class="button secondary" href="tel:+919266776898">Call Nikhil · +91 92667 76898</a>
+      </div>
+    </section>
+
+    <section id="property-types" class="soft">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Our focus</div>
+          <h2>Premium property, across key categories.</h2>
+          <p>We deal only in premium properties. Tell us what you are looking for and we can share relevant options and confirmed details.</p>
+        </div>
+        <div class="types-grid">
+          <article class="type-card" id="type-commercial"><div class="icon" aria-hidden="true">◇</div><h3>Commercial</h3><p>Premium commercial property opportunities for business and investment requirements.</p><a href="#enquire">Ask about commercial options →</a></article>
+          <article class="type-card" id="type-apartments"><div class="icon" aria-hidden="true">⌂</div><h3>Apartments</h3><p>Premium residences, including the Greater Noida projects featured on this page.</p><a href="#overview">View featured project details →</a></article>
+          <article class="type-card" id="type-plots"><div class="icon" aria-hidden="true">▧</div><h3>Plots</h3><p>Premium plot options shared according to your preferred location and requirements.</p><a href="#enquire">Ask about plot options →</a></article>
         </div>
       </div>
     </section>
