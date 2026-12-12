@@ -3,51 +3,6 @@ const AGENT_WHATSAPP = '919266776898';
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const menuToggle = document.querySelector('#menu-toggle');
-const siteMenu = document.querySelector('#site-menu');
-const typesToggle = document.querySelector('#types-toggle');
-const propertySubmenu = document.querySelector('#property-submenu');
-
-function closeSiteMenu() {
-  menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.setAttribute('aria-label', 'Open site menu');
-  siteMenu.hidden = true;
-  typesToggle.setAttribute('aria-expanded', 'false');
-  propertySubmenu.hidden = true;
-}
-
-menuToggle.addEventListener('click', () => {
-  const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'Open site menu' : 'Close site menu');
-  siteMenu.hidden = isOpen;
-  if (isOpen) {
-    typesToggle.setAttribute('aria-expanded', 'false');
-    propertySubmenu.hidden = true;
-  }
-});
-
-typesToggle.addEventListener('click', () => {
-  const isOpen = typesToggle.getAttribute('aria-expanded') === 'true';
-  typesToggle.setAttribute('aria-expanded', String(!isOpen));
-  propertySubmenu.hidden = isOpen;
-});
-
-siteMenu.addEventListener('click', (event) => {
-  if (event.target.closest('a')) closeSiteMenu();
-});
-
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('.nav-menu')) closeSiteMenu();
-});
-
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
-    closeSiteMenu();
-    menuToggle.focus();
-  }
-});
-
 const gate = document.querySelector('#lead-gate');
 const gateForm = document.querySelector('#gate-form');
 const gateStatus = document.querySelector('#gate-status');
